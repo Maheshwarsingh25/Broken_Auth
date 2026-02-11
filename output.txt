@@ -1,0 +1,71 @@
+STEP 1 - ---- LOGIN ----
+
+PS C:\Users\singh\OneDrive\Desktop\intern1\broken_auth_assignment> Invoke-RestMethod -Method POST `
+>>   -Uri "http://localhost:3000/auth/login" `       
+>>   -ContentType "application/json" `
+>>   -Body '{"email":"singhmaheshwar2005@gmail.com","password":"password123"}'
+>>
+   
+message  loginSessionId
+-------  --------------
+OTP sent t8ttf1q5
+
+STEP 2 ----- VERIFY OTP ----
+
+PS C:\Users\singh\OneDrive\Desktop\intern1\broken_auth_assignment> Invoke-RestMethod -Method POST `
+>>   -Uri "http://localhost:3000/auth/verify-otp" `  
+>>   -ContentType "application/json" `
+>>   -Body '{"loginSessionId":"t8ttf1q5","otp":"473300"}' ` 
+>>   -SessionVariable session
+>> 
+
+message     
+-------
+OTP verified
+
+STEP 3 - ---- GET TOKEN ----
+
+PS C:\Users\singh\OneDrive\Desktop\intern1\broken_auth_assignment> $tokenResponse = Invoke-RestMethod -Method POST `                                           
+>>   -Uri "http://localhost:3000/auth/token" `
+>>   -WebSession $session                            
+>>    
+PS C:\Users\singh\OneDrive\Desktop\intern1\broken_auth_assignment> $tokenResponse
+>>
+
+access_token
+------------
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6... 
+
+STEP 4 ----- PROTECTED ROUTE ----
+
+PS C:\Users\singh\OneDrive\Desktop\intern1\broken_auth_assignment> Invoke-RestMethod -Method GET `
+>>   -Uri "http://localhost:3000/protected" `        
+>>   -Headers @{ Authorization = "Bearer $($tokenResponse.access_token)" }
+>>
+
+message        user
+-------        ----
+Access granted @{email=singhmaheshwar2005@gmail.c... 
+
+
+STEP-5 
+
+PS C:\Users\singh\OneDrive\Desktop\intern1\broken_auth_assignment> $response = Invoke-RestMethod -Method GET `
+>>   -Uri "http://localhost:3000/protected" `        
+>>   -Headers @{ Authorization = "Bearer $($tokenResponse.access_token)" }
+>>
+>> $response | ConvertTo-Json -Depth 5
+>>
+{
+    "message":  "Access granted",
+    "user":  {
+                 "email":  "singhmaheshwar2005@gmail.com",
+                 "sessionId":  "t8ttf1q5",
+                 "iat":  1770837809,
+                 "exp":  1770838709
+             },
+    "success_flag":  "FLAG-c2luZ2htYWhlc2h3YXIyMDA1QGdtYWlsLmNvbV9DT01QTEVURURfQVNTSUdOTUVOVA=="
+}
+
+
+
